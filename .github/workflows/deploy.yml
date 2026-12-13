@@ -43,8 +43,8 @@ jobs:
       - name: Build the container and check that it works
         run: |
           docker compose up -d --build --wait || { docker compose logs; exit 1; }
-          curl -fsS http://localhost:2240/ | grep -q '<title>Spender</title>'
-          curl -fsS http://localhost:2240/api/auth/me
+          curl -fsS http://localhost:3972/ | grep -q '<title>Spender</title>'
+          curl -fsS http://localhost:3972/api/auth/me
 
   deploy:
     needs: test

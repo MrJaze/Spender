@@ -8,9 +8,9 @@ services:
     container_name: spender
     restart: unless-stopped
     ports:
-      - "${SPENDER_PORT:-2240}:8000"
+      - "${SPENDER_PORT:-3972}:8000"
     environment:
-      APP_URL: ${APP_URL:-http://localhost:2240}
+      APP_URL: ${APP_URL:-http://localhost:3972}
       COOKIE_SECURE: ${COOKIE_SECURE:-0}
       SECRET_KEY: ${SECRET_KEY:-}
       SMTP_HOST: ${SMTP_HOST:-}

@@ -69,7 +69,7 @@ cp .env.example .env           # then set APP_URL
 docker compose up -d --build
 ```
 
-Open http://localhost:2240. The port and all other settings are in `.env`, next to
+Open http://localhost:3972. The port and all other settings are in `.env`, next to
 `docker-compose.yml`.
 
 The database lives in the Docker volume `spender_data`, which survives updates and
