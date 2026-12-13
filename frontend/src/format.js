@@ -10,10 +10,11 @@ export function centsToInput(cents) {
   return (cents / 100).toFixed(2).replace('.', ',')
 }
 
+const pad = (number) => String(number).padStart(2, '0')
+
 /** Today in the user's time zone, as "YYYY-MM-DD" */
 export function today() {
   const now = new Date()
-  const pad = (number) => String(number).padStart(2, '0')
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
@@ -24,9 +25,30 @@ const days = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
 })
 
+const months = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
+
+function parseDay(isoDate) {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
 /** "2026-12-01" -> "Tue, 1 Dec 2026" */
 export function formatDay(isoDate) {
-  if (isoDate === today()) return 'Today'
-  const [year, month, day] = isoDate.split('-').map(Number)
-  return days.format(new Date(year, month - 1, day))
+  return isoDate === today() ? 'Today' : days.format(parseDay(isoDate))
+}
+
+/** "2026-12-01" -> "December 2026" */
+export function formatMonth(isoDate) {
+  return months.format(parseDay(isoDate))
+}
+
+/** Label of the statistics period that starts on `start`. */
+export function formatPeriod(start, granularity) {
+  const [year, month, day] = start.split('-')
+  if (granularity === 'year') return year
+  if (granularity === 'month') return formatMonth(start)
+  if (granularity === 'day') return `${day}.${month}.${year}`
+  const sunday = parseDay(start)
+  sunday.setDate(sunday.getDate() + 6)
+  return `${day}.${month}–${pad(sunday.getDate())}.${pad(sunday.getMonth() + 1)}`
 }

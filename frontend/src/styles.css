@@ -299,7 +299,7 @@ legend { padding: 0; margin-bottom: 0.5rem; }
 }
 .segmented span {
   display: block;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 0.25rem;
   border-radius: 0.75rem;
   text-align: center;
   font-weight: 600;
@@ -428,8 +428,6 @@ legend { padding: 0; margin-bottom: 0.5rem; }
 /* Room to scroll the last expense clear of the + button. */
 .view.has-fab { padding-bottom: 7rem; }
 
-.total { position: relative; gap: 0.125rem; }
-.total .spinner { position: absolute; top: 1.5rem; right: 1.5rem; color: var(--accent-text); }
 .total-amount {
   font-size: clamp(1.5rem, 8vw, 2.25rem); /* millions fit on small phones */
   line-height: 1.2;
@@ -475,25 +473,102 @@ legend { padding: 0; margin-bottom: 0.5rem; }
   text-align: left;
 }
 .expense:focus-visible { outline-offset: -3px; border-radius: 1.25rem; }
-.expense-main {
-  flex: 1;
+.expense-title {
+  flex: 1 1 0;
+  min-width: 2.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+/* Directly left of the amount; wraps inside its own column, never over it. */
+.expense-tags {
   min-width: 0;
+  max-width: 55%;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  justify-content: flex-end;
   gap: 0.375rem;
 }
-.expense-title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  margin-right: 0.25rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+.expense-tags:empty { display: none; }
+.expense-tags .pill,
+.breakdown .pill,
+.stats-table .pill { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 40rem) {
+  .expense { gap: 0.625rem; padding-inline: 1rem; }
+  .expense-tags { max-width: 42%; gap: 0.25rem; }
 }
-.expense .pill { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.expense-amount { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* No room for two tags side by side: stacking leaves more for the title. */
+@media (max-width: 22rem) {
+  .expense-tags { flex-direction: column; flex-wrap: nowrap; align-items: flex-end; }
+}
+.amount { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.list-status {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 1.5rem;
+  padding-left: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+.list-status .spinner { color: var(--accent-text); }
+.list-status + .day { margin-top: 0; }
+
+.summary h2 { font-size: 1rem; font-weight: 600; }
+.breakdown {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  margin: 0;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+.breakdown li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.breakdown .pill { flex: 0 1 auto; padding: 0.1875rem 0.75rem; font-size: 0.875rem; }
+.hint { color: var(--text-muted); font-size: 0.875rem; }
+
+/* ---------- Statistics ---------- */
+
+.view.is-wide { width: min(100%, 64rem); grid-template-columns: minmax(0, 1fr); }
+.stats-tags { display: grid; gap: 0.75rem; }
+.stats-tags-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.stats-tags-header h2 { font-size: 0.9375rem; }
+
+/* Scrolls both ways inside its own box: that's what the sticky cells stick to. */
+.stats-table {
+  overflow: auto;
+  max-height: min(75dvh, 48rem);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.stats-table table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.stats-table th,
+.stats-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.stats-table tbody tr:last-child > * { border-bottom: 0; }
+.stats-table thead th { position: sticky; top: 0; z-index: 1; font-weight: 600; }
+.stats-table th:first-child {
+  position: sticky;
+  left: 0;
+  border-right: 1px solid var(--border);
+  text-align: left;
+  font-weight: 600;
+}
+.stats-table thead th:first-child { z-index: 2; }
+.stats-table td:last-child { font-weight: 700; }
+.stats-table .is-empty { color: var(--text-muted); font-weight: 400; }
+.stats-table .pill { display: inline-block; max-width: 10rem; vertical-align: middle; }
 
 /* ---------- Dialog ---------- */
 

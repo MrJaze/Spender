@@ -1,9 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api.js'
+import { today } from '../format.js'
+import { useApiData } from '../useApiData.js'
 import { NO_FILTERS, useExpenses } from '../useExpenses.js'
 import ExpenseView from './ExpenseView.jsx'
 import OverviewView from './OverviewView.jsx'
 import SettingsView from './SettingsView.jsx'
+import StatsView from './StatsView.jsx'
 import TagsView from './TagsView.jsx'
 
 const byName = (a, b) => a.name.localeCompare(b.name)
@@ -14,6 +17,10 @@ export default function MainView({ user, onUserChange, onLogout }) {
   const [tagsError, setTagsError] = useState(null)
   const [filters, setFilters] = useState(NO_FILTERS)
   const expenses = useExpenses(filters)
+  const day = today()
+  const summary = useApiData(
+    useMemo(() => ({ path: `/stats/current-month?today=${day}` }), [day]),
+  )
   const [view, setView] = useState('overview')
   const [openExpense, setOpenExpense] = useState(null) // null in the expense view = new
   const [tagsOpenedFrom, setTagsOpenedFrom] = useState('settings')
@@ -63,10 +70,12 @@ export default function MainView({ user, onUserChange, onLogout }) {
       ...current,
       tagIds: current.tagIds.filter((tagId) => tagId !== id),
     }))
+    summary.reload()
   }
 
   function leaveChangedExpense() {
     expenses.reload()
+    summary.reload()
     go('overview')
   }
 
@@ -78,6 +87,18 @@ export default function MainView({ user, onUserChange, onLogout }) {
         onBack={() => go('overview')}
         onManageTags={manageTags}
         onLogout={onLogout}
+      />
+    )
+  }
+
+  if (view === 'stats') {
+    return (
+      <StatsView
+        tags={tags}
+        tagsError={tagsError}
+        onRetryTags={loadTags}
+        onAddExpense={() => editExpense(null)}
+        onBack={() => go('overview')}
       />
     )
   }
@@ -118,6 +139,7 @@ export default function MainView({ user, onUserChange, onLogout }) {
   return (
     <OverviewView
       tags={tags}
+      summary={summary}
       results={expenses.results}
       loading={expenses.loading}
       error={tagsError ?? expenses.error}
@@ -130,6 +152,7 @@ export default function MainView({ user, onUserChange, onLogout }) {
       onOpenExpense={editExpense}
       onAddExpense={() => editExpense(null)}
       onManageTags={manageTags}
+      onOpenStats={() => go('stats')}
       onOpenSettings={() => go('settings')}
     />
   )

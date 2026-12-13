@@ -1,0 +1,28 @@
+# Settings come from a .env file next to this one, see .env.example.
+name: spender
+
+services:
+  spender:
+    build: .
+    image: spender
+    container_name: spender
+    restart: unless-stopped
+    ports:
+      - "${SPENDER_PORT:-2240}:8000"
+    environment:
+      APP_URL: ${APP_URL:-http://localhost:2240}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      SECRET_KEY: ${SECRET_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-1}
+      SMTP_USE_SSL: ${SMTP_USE_SSL:-0}
+    volumes:
+      # The database and the generated secret key. Survives updates and rebuilds.
+      - data:/app/backend/instance
+
+volumes:
+  data:

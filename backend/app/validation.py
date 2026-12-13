@@ -1,4 +1,5 @@
 import re
+from datetime import datetime
 
 from flask import request
 
@@ -25,6 +26,19 @@ def text(data, key, strip=True):
     if not isinstance(value, str):
         return ""
     return value.strip() if strip else value
+
+
+def parse_date(value):
+    """Turn "YYYY-MM-DD" into (date, None), or return (None, error)."""
+    try:
+        day = datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError:
+        return None, "Enter a valid date."
+    # Catches half-typed years such as 0026, which would make the statistics
+    # start two thousand years ago.
+    if not 2000 <= day.year <= 2100:
+        return None, "Enter a date between 2000 and 2100."
+    return day, None
 
 
 def check_username(username, user_id=None):

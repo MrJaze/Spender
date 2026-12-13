@@ -1,5 +1,5 @@
 import re
-from datetime import date, datetime
+from datetime import date
 
 from flask import Blueprint, jsonify, request
 from flask_login import current_user
@@ -8,7 +8,7 @@ from .errors import ApiError, not_found_error
 from .extensions import db
 from .models import Expense
 from .tags import user_tags
-from .validation import json_body, raise_if_errors, text
+from .validation import json_body, parse_date, raise_if_errors, text
 
 bp = Blueprint("expenses", __name__, url_prefix="/api/expenses")
 
@@ -34,13 +34,6 @@ def parse_amount(value):
     return total, None
 
 
-def _parse_date(value):
-    try:
-        return datetime.strptime(value, "%Y-%m-%d").date(), None
-    except ValueError:
-        return None, "Enter a valid date."
-
-
 def _get_expense(expense_id):
     query = db.select(Expense).filter_by(id=expense_id, user_id=current_user.id)
     expense = db.session.scalar(query)
@@ -61,7 +54,7 @@ def _save(expense):
     amount_cents, amount_error = parse_amount(text(data, "amount"))
     day, date_error = date.today(), None
     if "date" in data:
-        day, date_error = _parse_date(text(data, "date"))
+        day, date_error = parse_date(text(data, "date"))
     tag_ids = data.get("tag_ids", [])
     tags_error = None if isinstance(tag_ids, list) else "Expected a list of tags."
     raise_if_errors(

@@ -4,6 +4,7 @@ import Button from '../components/Button.jsx'
 import Field from '../components/Field.jsx'
 import Icon from '../components/Icon.jsx'
 import Notice from '../components/Notice.jsx'
+import Segmented from '../components/Segmented.jsx'
 import ViewHeader from '../components/ViewHeader.jsx'
 import { ACCENTS, THEMES } from '../theme.js'
 import { useForm } from '../useForm.js'
@@ -72,22 +73,13 @@ function AppearanceCard({ user, onUserChange }) {
     <section className="card">
       <h2>Appearance</h2>
       {error && <Notice>{error}</Notice>}
-      <fieldset>
-        <legend>Color theme</legend>
-        <div className="segmented">
-          {THEMES.map(({ id, label }) => (
-            <label key={id}>
-              <input
-                type="radio"
-                name="theme"
-                checked={user.theme === id}
-                onChange={() => change('theme', id)}
-              />
-              <span>{label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <Segmented
+        legend="Color theme"
+        name="theme"
+        options={THEMES}
+        value={user.theme}
+        onChange={(theme) => change('theme', theme)}
+      />
       <fieldset>
         <legend>Accent color</legend>
         <div className="swatches">

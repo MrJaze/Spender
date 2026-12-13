@@ -1,5 +1,6 @@
 import Icon from '../components/Icon.jsx'
 import LoadState from '../components/LoadState.jsx'
+import MonthSummary from '../components/MonthSummary.jsx'
 import { TagPicker, TagPill } from '../components/Tags.jsx'
 import { formatCents, formatDay } from '../format.js'
 import { isFiltered, NO_FILTERS } from '../useExpenses.js'
@@ -10,6 +11,7 @@ import { isFiltered, NO_FILTERS } from '../useExpenses.js'
  */
 export default function OverviewView({
   tags,
+  summary,
   results,
   loading,
   error,
@@ -19,6 +21,7 @@ export default function OverviewView({
   onOpenExpense,
   onAddExpense,
   onManageTags,
+  onOpenStats,
   onOpenSettings,
 }) {
   const loaded = tags !== null && results !== null
@@ -32,6 +35,14 @@ export default function OverviewView({
         <button
           type="button"
           className="icon-button push-right"
+          onClick={onOpenStats}
+          aria-label="Statistics"
+        >
+          <Icon name="bars" />
+        </button>
+        <button
+          type="button"
+          className="icon-button"
           onClick={onOpenSettings}
           aria-label="Account settings"
         >
@@ -41,7 +52,7 @@ export default function OverviewView({
 
       {!loaded && <LoadState error={error} onRetry={onRetry} />}
 
-      {loaded && !error && <Total results={results} loading={loading} />}
+      {loaded && <MonthSummary summary={summary} tags={tags} />}
 
       {loaded && !isNewUser && (
         <>
@@ -96,6 +107,13 @@ export default function OverviewView({
       )}
 
       {loaded && !error && !isNewUser && (
+        <p className="list-status" role="status">
+          {results.expenses.length} {isFiltered(results.filters) && 'matching '}
+          {results.expenses.length === 1 ? 'expense' : 'expenses'}
+          {loading && <span className="spinner" aria-hidden="true" />}
+        </p>
+      )}
+      {loaded && !error && !isNewUser && (
         <ExpenseList
           results={results}
           tags={tags}
@@ -109,21 +127,6 @@ export default function OverviewView({
         <Icon name="plus" size={28} />
       </button>
     </main>
-  )
-}
-
-function Total({ results, loading }) {
-  const { expenses, filters } = results
-  const total = expenses.reduce((sum, expense) => sum + expense.amount_cents, 0)
-  return (
-    <section className="card total" aria-live="polite" aria-busy={loading}>
-      <p className="muted">{isFiltered(filters) ? 'Total of matching expenses' : 'Total'}</p>
-      <p className="total-amount">{formatCents(total)}</p>
-      <p className="muted">
-        {expenses.length} {expenses.length === 1 ? 'expense' : 'expenses'}
-      </p>
-      {loading && <span className="spinner" aria-hidden="true" />}
-    </section>
   )
 }
 
@@ -150,15 +153,17 @@ function ExpenseList({ results, tags, loading, onOpenExpense, onClearFilters }) 
         {expenses.map((expense) => (
           <li key={expense.id}>
             <button type="button" className="expense" onClick={() => onOpenExpense(expense)}>
-              <span className="expense-main">
-                <span className="expense-title">{expense.title}</span>
+              <span className="expense-title" title={expense.title}>
+                {expense.title}
+              </span>
+              <span className="expense-tags">
                 {tags
                   .filter((tag) => expense.tag_ids.includes(tag.id))
                   .map((tag) => (
                     <TagPill key={tag.id} tag={tag} />
                   ))}
               </span>
-              <span className="expense-amount">{formatCents(expense.amount_cents)}</span>
+              <span className="amount">{formatCents(expense.amount_cents)}</span>
             </button>
           </li>
         ))}

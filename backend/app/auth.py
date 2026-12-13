@@ -17,7 +17,7 @@ from .validation import (
     text,
 )
 
-# The only blueprint reachable without being logged in (see create_app).
+# Reachable without being logged in (see PUBLIC_BLUEPRINTS).
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
 # Checked when the account doesn't exist, so both failures take equally long.
