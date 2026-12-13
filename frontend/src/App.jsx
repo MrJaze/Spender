@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { api, setAuthRequiredHandler } from './api.js'
 import LoadState from './components/LoadState.jsx'
 import { applyAppearance } from './theme.js'
+import AdminView from './views/AdminView.jsx'
 import ForgotPasswordView from './views/ForgotPasswordView.jsx'
 import LoginView from './views/LoginView.jsx'
 import MainView from './views/MainView.jsx'
@@ -96,8 +97,9 @@ export default function App() {
     return <LoginView notice={loginNotice} onLogin={logIn} onNavigate={navigateAuth} />
   }
 
+  const HomeView = user.is_admin ? AdminView : MainView
   return (
-    <MainView
+    <HomeView
       key={user.id}
       user={user}
       // The session may end while a request is running; then there's no user to update.

@@ -8,6 +8,8 @@ from .extensions import db
 from .models import User
 
 MIN_PASSWORD_LENGTH = 8
+# Only the create-admin command may use this name (compared case-folded).
+ADMIN_USERNAME = "admin"
 # No "@": a username can then never be mistaken for an email at login.
 USERNAME_RE = re.compile(r"[\w.-]{3,30}")
 EMAIL_RE = re.compile(r"[^@\s<>,;:\"()\[\]\\]+@[^@\s<>,;:\"()\[\]\\]+\.[^@\s<>,;:\"()\[\]\\.]+")
@@ -48,7 +50,10 @@ def check_username(username, user_id=None):
     if not USERNAME_RE.fullmatch(username):
         return "Use 3–30 letters, numbers, dots, dashes or underscores."
     query = db.select(User.id).filter_by(username_key=username.casefold())
-    if db.session.scalar(query) not in (None, user_id):
+    owner_id = db.session.scalar(query)
+    if owner_id is not None and owner_id == user_id:
+        return None
+    if owner_id is not None or username.casefold() == ADMIN_USERNAME:
         return "This username is already taken."
 
 

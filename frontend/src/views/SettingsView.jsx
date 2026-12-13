@@ -27,16 +27,21 @@ export default function SettingsView({ user, onUserChange, onBack, onManageTags,
 
   return (
     <main className="view">
-      <ViewHeader title="Account settings" onBack={onBack} backLabel="Back to overview" />
+      <ViewHeader title="Account settings" onBack={onBack} backLabel={user.is_admin ? 'Back to users' : 'Back to overview'} />
       <AppearanceCard user={user} onUserChange={onUserChange} />
-      <button type="button" className="card card-link" onClick={onManageTags}>
-        <span>
-          <strong>Manage tags</strong>
-          <span className="muted">Add, rename, recolor or delete</span>
-        </span>
-        <Icon name="chevron" />
-      </button>
-      <ProfileCard user={user} onUserChange={onUserChange} />
+      {/* The admin has no expenses, and a fixed name and email. */}
+      {!user.is_admin && (
+        <>
+          <button type="button" className="card card-link" onClick={onManageTags}>
+            <span>
+              <strong>Manage tags</strong>
+              <span className="muted">Add, rename, recolor or delete</span>
+            </span>
+            <Icon name="chevron" />
+          </button>
+          <ProfileCard user={user} onUserChange={onUserChange} />
+        </>
+      )}
       <PasswordCard username={user.username} />
       {logoutError && <Notice>{logoutError}</Notice>}
       <Button className="is-secondary" busy={loggingOut} onClick={logout}>

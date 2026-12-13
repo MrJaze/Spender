@@ -14,7 +14,7 @@ def _new_session_token():
     return secrets.token_urlsafe(32)
 
 
-def _now():
+def now():
     return datetime.now(timezone.utc)
 
 
@@ -34,7 +34,13 @@ class User(UserMixin, db.Model):
     )
     theme = db.Column(db.String(10), nullable=False, default="light")
     accent = db.Column(db.String(10), nullable=False, default="purple")
-    created_at = db.Column(db.DateTime, nullable=False, default=_now)
+    # Registering also logs in, so this is the first login too.
+    created_at = db.Column(db.DateTime, nullable=False, default=now)
+    last_login_at = db.Column(db.DateTime)
+    is_admin = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    # Set while the user is in the admin's graveyard: all data is kept, but they
+    # can't log in.
+    deleted_at = db.Column(db.DateTime)
 
     def get_id(self):
         return self.session_token
@@ -45,6 +51,9 @@ class User(UserMixin, db.Model):
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
+        self.sign_out_everywhere()
+
+    def sign_out_everywhere(self):
         self.session_token = _new_session_token()
 
     def check_password(self, password):
@@ -57,12 +66,15 @@ class User(UserMixin, db.Model):
             "email": self.email,
             "theme": self.theme,
             "accent": self.accent,
+            "is_admin": self.is_admin,
         }
 
 
 @login_manager.user_loader
 def load_user(session_token):
-    return db.session.scalar(db.select(User).filter_by(session_token=session_token))
+    return db.session.scalar(
+        db.select(User).filter_by(session_token=session_token, deleted_at=None)
+    )
 
 
 # Links tags by id, so a renamed tag shows its new name on every expense. Deleting
@@ -112,7 +124,7 @@ class Expense(db.Model):
     title = db.Column(db.String(100), nullable=False)
     amount_cents = db.Column(db.Integer, nullable=False)
     date = db.Column(db.Date, nullable=False, default=date.today)
-    created_at = db.Column(db.DateTime, nullable=False, default=_now)
+    created_at = db.Column(db.DateTime, nullable=False, default=now)
 
     tags = db.relationship(Tag, secondary=expense_tags, lazy="selectin")
 

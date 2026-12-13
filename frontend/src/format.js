@@ -52,3 +52,16 @@ export function formatPeriod(start, granularity) {
   sunday.setDate(sunday.getDate() + 6)
   return `${day}.${month}–${pad(sunday.getDate())}.${pad(sunday.getMonth() + 1)}`
 }
+
+const dateTimes = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** "2026-12-13T17:10:00Z" -> "13 Dec 2026, 18:10", in the user's time zone */
+export function formatDateTime(isoTime) {
+  return dateTimes.format(new Date(isoTime))
+}

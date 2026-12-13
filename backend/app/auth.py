@@ -6,7 +6,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from .errors import ApiError
 from .extensions import db
 from .mail import send_password_reset
-from .models import User
+from .models import User, now
 from .tokens import create_reset_token, user_for_reset_token
 from .validation import (
     check_email,
@@ -22,6 +22,12 @@ bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
 # Checked when the account doesn't exist, so both failures take equally long.
 _DUMMY_HASH = generate_password_hash("no such account")
+
+
+def _log_in(user):
+    user.last_login_at = now()
+    db.session.commit()
+    login_user(user, remember=True)
 
 
 @bp.get("/me")
@@ -53,7 +59,7 @@ def register():
     except IntegrityError:  # someone else registered it in the meantime
         db.session.rollback()
         raise ApiError("This username or email is already in use.", 409, "conflict")
-    login_user(user, remember=True)
+    _log_in(user)
     return jsonify(user=user.to_dict()), 201
 
 
@@ -78,7 +84,9 @@ def login():
         user = None
     if user is None:
         raise ApiError("Wrong login or password.", 401, "invalid_credentials")
-    login_user(user, remember=True)
+    if user.deleted_at:  # only said to someone who knows the password
+        raise ApiError("This account was deleted by the administrator.", 403, "deleted")
+    _log_in(user)
     return jsonify(user=user.to_dict())
 
 
@@ -92,7 +100,9 @@ def logout():
 def forgot_password():
     email = text(json_body(), "email").lower()
     raise_if_errors({"email": None if email else "Enter your email."})
-    user = db.session.scalar(db.select(User).filter_by(email=email))
+    # The admin has no real email; `flask create-admin` sets a new password instead.
+    query = db.select(User).filter_by(email=email, is_admin=False, deleted_at=None)
+    user = db.session.scalar(query)
     if user:
         link = f"{current_app.config['APP_URL']}/?reset_token={create_reset_token(user)}"
         send_password_reset(user, link)

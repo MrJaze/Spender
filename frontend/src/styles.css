@@ -636,3 +636,27 @@ legend { padding: 0; margin-bottom: 0.5rem; }
 @supports (-webkit-touch-callout: none) {
   input[type='date'] { -webkit-appearance: none; }
 }
+
+/* ---------- Admin ---------- */
+
+.user-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.user-list:empty { display: none; }
+.user-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+}
+.user-list li:last-child { padding-bottom: 0; }
+.user-name { display: grid; overflow-wrap: anywhere; }
+.user-list dl { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0; grid-row: 2; grid-column: 1 / -1; }
+.user-list dt { color: var(--text-muted); font-size: 0.875rem; }
+.user-list dd { margin: 0; font-variant-numeric: tabular-nums; }
+.user-action { display: grid; gap: 0.5rem; justify-items: end; }
+@media (min-width: 48rem) {
+  .user-list li { grid-template-columns: minmax(0, 1fr) auto 6.5rem; }
+  .user-list dl { grid-row: auto; grid-column: auto; flex-wrap: nowrap; }
+  .user-list dl > div { width: 10.5rem; }
+}

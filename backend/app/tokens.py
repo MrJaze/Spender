@@ -30,6 +30,6 @@ def user_for_reset_token(token):
     except BadData:
         return None
     user = db.session.get(User, user_id)
-    if user and hmac.compare_digest(fingerprint, _fingerprint(user)):
+    if user and not user.deleted_at and hmac.compare_digest(fingerprint, _fingerprint(user)):
         return user
     return None

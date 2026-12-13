@@ -6,6 +6,7 @@ A personal expense tracker. React (Vite) frontend, Flask REST API, SQLite.
 - Expenses with a title, amount, date and any number of tags.
 - Overview with this month's total and sums per tag, title search and tag filters.
 - Statistics: a table of sums per day, week, month or year, with a column per tag.
+- Admin account: lists all users, deletes them and revives them from a graveyard.
 - Settings: tags, theme, accent color, profile, password.
 
 ## Setup
@@ -46,9 +47,35 @@ Open http://localhost:5173. Vite forwards `/api` to Flask on port 5000.
 With `FLASK_DEBUG=1`, as in `.env.example`, the backend restarts itself when its code
 changes. Without a `.env` file you have to restart it yourself.
 
-On first start the backend creates `backend/instance/spender.db` with all tables.
-Missing tables are added on later starts, but existing tables are not altered: if
-you change a column, migrate the database or delete the file.
+On first start the backend creates `backend/instance/spender.db` with all tables. On
+later starts it updates an existing database to the current models.
+
+## Admin account
+
+There is no default password. Create the admin once per database; the command asks for
+a password of at least 12 characters:
+
+```bash
+cd backend && source .venv/bin/activate && flask --app run create-admin   # local
+docker compose exec spender flask --app run create-admin                  # Docker
+```
+
+Then log in as `admin`. Run the command again to set a new password if you forget it;
+the admin gets no reset emails.
+
+The admin sees names, emails and login times, not expenses. Deleting a user logs them
+out and moves them to the graveyard. All their data is kept, so their username and
+email stay taken until they are revived.
+
+## Changing the database
+
+After changing `backend/app/models.py`, create a migration, read through the new file in
+`backend/migrations/versions/` and commit it. It is applied on the next start, also on
+the NAS.
+
+```bash
+cd backend && source .venv/bin/activate && flask --app run db migrate -m "what changed"
+```
 
 ## Configuration
 
@@ -118,7 +145,8 @@ cd frontend && npm test
 ## API
 
 All requests and responses are JSON. Everything except `/api/auth/*` needs a login
-and only ever touches the logged-in user's data. Errors look like
+and only ever touches the logged-in user's data, apart from
+`/api/admin`. Errors look like
 `{"error": "message", "code": "...", "fields": {"title": "Enter a title."}}`.
 
 | Endpoint | What it does |
@@ -133,6 +161,9 @@ and only ever touches the logged-in user's data. Errors look like
 | `GET /api/expenses?search=tea&tag=1&tag=2` | Expenses, newest first; both filters are optional and an expense must have all given tags |
 | `POST /api/expenses` | Add an expense |
 | `PUT`, `DELETE /api/expenses/<id>` | Change or delete an expense |
+| `GET /api/admin/users` | All users, admin only |
+| `DELETE /api/admin/users/<id>` | Move a user to the graveyard, admin only |
+| `POST /api/admin/users/<id>/revive` | Bring a user back, admin only |
 | `GET /api/stats/current-month` | This month's total and sums per tag |
 | `GET /api/stats?granularity=month&tags=1,2,3` | Sums per `day`, `week`, `month` or `year`, newest first; without `tags`, all tags |
 
@@ -151,10 +182,13 @@ backend/
   app/account.py      /api/account: profile, appearance, password
   app/tags.py         /api/tags
   app/expenses.py     /api/expenses
+  app/admin.py        /api/admin and the create-admin command
+  app/database.py     creates and updates the database on startup
   app/stats.py        /api/stats: monthly summary and statistics
   app/frontend.py     serves the built frontend in Docker
   app/models.py       database tables
   tests/
+  migrations/         database changes, applied on startup
 frontend/src/
   App.jsx             login state and the views before login
   views/MainView.jsx  tags, expenses and view switching after login (no URL routes)

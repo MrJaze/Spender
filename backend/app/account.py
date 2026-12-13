@@ -23,6 +23,8 @@ def update_account():
     data = json_body()
     username = text(data, "username")
     email = text(data, "email").lower()
+    if current_user.is_admin and ("username" in data or "email" in data):
+        raise ApiError("The admin account's name and email can't be changed.")
     errors = {}
     if "username" in data:
         errors["username"] = check_username(username, current_user.id)
